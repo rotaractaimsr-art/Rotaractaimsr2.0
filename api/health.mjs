@@ -1,0 +1,1 @@
+export function GET(){return Response.json({status:'staging',configured:Boolean(process.env.SUPABASE_URL&&process.env.SUPABASE_PUBLISHABLE_KEY&&process.env.SUPABASE_SERVICE_ROLE_KEY&&process.env.AUTH_RATE_HMAC_KEY),productionReady:false},{headers:{'cache-control':'no-store'}});}

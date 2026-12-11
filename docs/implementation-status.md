@@ -1,0 +1,6 @@
+# Rotaract Club 1.0 — foundation
+Approved V11 visual baseline is frozen. Supabase is authoritative. Google Drive private media and Sheets reporting are planned; Cloudflare is excluded. Target cost INR 0/month, subject to quotas and hosting eligibility.
+
+Verified: migration 20261130060112 created 19 RLS-enabled tables; no direct anon/authenticated table privileges; QR defaults 30 seconds and 15 minutes. GitHub private. No member data or production release.
+
+This commit adds a pure authorization policy and unit test source, not working authentication. The proposed 30-minute idle timeout requires confirmation before release. Server must verify JWT signature, issuer, expiry and audience with Supabase, check provider session existence, query fresh profile and grants, enforce resource-level access, and implement session registration/revocation before using the guard. Mandatory MFA applies to Super Admin. No public registration. Never trust client role claims or expose service credentials. All onboarding, reset, session lifecycle, rate limits, audit writes, passkey challenges, QR verification, media OAuth, UI wiring and integration tests remain pending. Do not deploy as a production application.

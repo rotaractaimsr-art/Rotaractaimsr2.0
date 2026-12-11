@@ -1,0 +1,16 @@
+{
+  "name": "rotaract-club",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "22.x"
+  },
+  "scripts": {
+    "test": "node --test server/*.test.mjs client/*.test.mjs",
+    "build": "node scripts/build-pwa.mjs && node --check api/gateway.mjs && node --check server/attendance-service.mjs && node --check public/qr-attendance.mjs && node --check public/activity-calendar.mjs && node --check public/certificate-workspace.mjs && node --check public/management-workspace.mjs && node --check public/phase4-workspace.mjs && node --check public/security-centre-v2.mjs && node --check public/v11-dashboard.mjs && node --check public/v11-matrix.mjs && node --check public/staging.mjs && node --check public/pwa.mjs && node --check public/sw.js && node --check public/attendance-register.mjs && node --check public/department-activities.mjs && node --test scripts/*.test.mjs && npm test"
+  },
+  "dependencies": {
+    "@simplewebauthn/server": "13.3.3",
+    "qrcode": "1.5.4"
+  }
+}

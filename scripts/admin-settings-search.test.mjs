@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {routes,allowedRoute,searchableTools} from '../public/live-workspace.mjs';
+import {readFileSync} from 'node:fs';
+const profile=(role,permissions=[])=>({role,permissions,full_name:'Fixture'});
+const keys=(p,s,q)=>searchableTools(p,s,q).map(x=>x[0]);
+test('Super Admin can find QR configuration, passkeys and certificate templates by keywords',()=>{const p=profile('super_admin');assert.ok(keys(p,'owner','QR expiry').includes('qr-settings'));assert.ok(keys(p,'settings','passkey approval').includes('security-centre'));assert.ok(keys(p,'owner','signature').includes('certificate-templates'));assert.deepEqual(keys(p,'owner','not-a-real-module'),[]);});
+test('Admin settings results follow granted route permissions',()=>{const p=profile('admin',['attendance.manage','tasks.manage']);assert.ok(allowedRoute(p,'settings'));assert.ok(keys(p,'settings','attendance').includes('live-qr'));assert.ok(keys(p,'settings','task assignment').includes('tasks-admin'));for(const k of ['security-centre','qr-settings','admin-management','certificate-templates','owner-directory','member-onboarding'])assert.ok(!keys(p,'settings','').includes(k));assert.ok(!keys(profile('admin'),'all','task assignment').includes('tasks-admin'));});
+test('Members cannot access administrative settings search and never gain administrative routes',()=>{const p=profile('member',['tasks.manage']);assert.equal(allowedRoute(p,'settings'),false);assert.deepEqual(keys(p,'settings',''),[]);assert.deepEqual(keys(p,'owner',''),[]);assert.ok(!keys(p,'all','').includes('tasks-admin'));});
+test('Mobile hamburger is hidden within mobile breakpoint while desktop toggle remains in heading',()=>{const css=readFileSync('public/staging.css','utf8'),js=readFileSync('public/live-workspace.mjs','utf8');assert.match(css,/@media\(max-width:760px\)\{\.live-workspace \.workspace-top \.navtoggle\{display:none!important\}/);assert.ok(js.includes("toggle.setAttribute('aria-label','Toggle sidebar')"));});

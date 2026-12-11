@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {createClubClient} from './club-client.mjs';
+const origin='https://club.example.test';
+function fixture({token='aaa.bbb.ccc',respond=()=>Response.json({data:[]})}={}){const calls=[];const call=createClubClient({origin,getAccessToken:async()=>token,fetcher:async(url,opts)=>{calls.push([url,opts]);return respond();}});return {call,calls};}
+test('empty data stays empty and token goes only to same origin',async()=>{const {call,calls}=fixture();assert.deepEqual(await call('my-tasks'),[]);assert.equal(calls[0][0],origin+'/api/club/my-tasks');assert.equal(calls[0][1].headers.authorization,'Bearer aaa.bbb.ccc');assert.equal(calls[0][1].redirect,'error');assert.equal(calls[0][1].credentials,'omit');});
+test('unlisted operation never calls fetch',async()=>{const {call,calls}=fixture();await assert.rejects(call('../admin'),e=>e.status===400);assert.equal(calls.length,0);});
+test('missing token never calls fetch',async()=>{const {call,calls}=fixture({token:''});await assert.rejects(call('my-report'),e=>e.status===401);assert.equal(calls.length,0);});
+test('oversized input never calls fetch',async()=>{const {call,calls}=fixture();await assert.rejects(call('task-create',{title:'x'.repeat(9000)}),e=>e.status===413);assert.equal(calls.length,0);});
+test('upstream error is not shown as empty data',async()=>{const {call}=fixture({respond:()=>Response.json({error:'private detail'},{status:403})});await assert.rejects(call('my-polls'),e=>e.status===403&&!e.message.includes('private detail'));});
+test('invalid JSON envelope rejected',async()=>{const {call}=fixture({respond:()=>Response.json({unexpected:true})});await assert.rejects(call('my-certificates'),e=>e.status===502);});
+test('CSV requires correct type and returns actual bytes',async()=>{const {call}=fixture({respond:()=>new Response('column\r\n',{headers:{'content-type':'text/csv; charset=utf-8'}})});assert.equal(await (await call('event-csv')).text(),'column\r\n');const bad=fixture();await assert.rejects(bad.call('event-csv'),e=>e.status===502);});

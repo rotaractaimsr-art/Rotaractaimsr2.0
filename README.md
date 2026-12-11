@@ -1,1 +1,2 @@
-# Rotaractaimsr2.0
+# -rotaract-club
+Rotaract Club 1.0 — Club Management System

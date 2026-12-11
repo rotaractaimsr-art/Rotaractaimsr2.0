@@ -1,0 +1,15 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { signQrWindow, verifyQrSignature, matchesQrWindow } from './qr-token.mjs';
+const key = Buffer.alloc(32, 7);
+const w = { session_id:'00000000-0000-0000-0000-000000000001', activity_id:'00000000-0000-0000-0000-000000000002', version:'1', slot:'0', purpose:'attendance_checkin' };
+test('signed round trip', () => assert.deepEqual(verifyQrSignature(signQrWindow(w,key),key),w));
+test('same window is deterministic', () => assert.equal(signQrWindow(w,key),signQrWindow(w,key)));
+test('rotation invalidates previous slot', () => assert.equal(matchesQrWindow(w,{...w,slot:'1'}),false));
+test('config change invalidates old code', () => assert.equal(matchesQrWindow(w,{...w,version:'2'}),false));
+test('wrong activity/session/purpose rejected', () => { for(const x of [{...w,activity_id:w.session_id},{...w,session_id:w.activity_id},{...w,purpose:'attendance_checkout'}]) assert.equal(matchesQrWindow(w,x),false); });
+test('current window required', () => { assert.equal(matchesQrWindow(w,null),false); assert.equal(matchesQrWindow(w,w),true); });
+test('wrong signing key rejected', () => assert.throws(()=>verifyQrSignature(signQrWindow(w,key),Buffer.alloc(32,8))));
+test('modified signature rejected', () => { const t=signQrWindow(w,key); const [a,b,c]=t.split('.'); assert.throws(()=>verifyQrSignature(a+'.'+b+'.'+(c[0]==='A'?'B':'A')+c.slice(1),key)); });
+test('modified body rejected', () => { const [a,b,c]=signQrWindow(w,key).split('.'); assert.throws(()=>verifyQrSignature(a+'.'+(b[0]==='A'?'B':'A')+b.slice(1)+'.'+c,key)); });
+test('malformed input and weak key rejected', () => { for(const t of [null,'','rq1.a.b','x'.repeat(513)]) assert.throws(()=>verifyQrSignature(t,key)); assert.throws(()=>signQrWindow(w,Buffer.alloc(16))); assert.throws(()=>signQrWindow({...w,slot:'01'},key)); });

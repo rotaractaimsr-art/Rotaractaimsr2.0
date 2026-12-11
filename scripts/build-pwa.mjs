@@ -1,0 +1,7 @@
+// Dependency-free PNG generation; no font, external asset or network dependency.
+import {mkdirSync,writeFileSync} from 'node:fs';
+import {deflateSync} from 'node:zlib';
+function crc32(b){let crc=0xffffffff;for(const v of b){crc^=v;for(let i=0;i<8;i++)crc=(crc>>>1)^((crc&1)?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+function chunk(type,data){const t=Buffer.from(type),b=Buffer.concat([t,data]),n=Buffer.alloc(4),c=Buffer.alloc(4);n.writeUInt32BE(data.length);c.writeUInt32BE(crc32(b));return Buffer.concat([n,b,c]);}
+function png(size,maskable){const raw=Buffer.alloc((size*3+1)*size);for(let y=0;y<size;y++)for(let x=0;x<size;x++){const u=(x+.5)/size,v=(y+.5)/size;const dx=u-.5,dy=v-.5;const circle=dx*dx+dy*dy<.29*.29;const R=(u>=.37&&u<=.44&&v>=.31&&v<=.69)||((u>=.43&&u<=.57)&&(v>=.31&&v<=.38||v>=.47&&v<=.54))||(u>=.55&&u<=.62&&v>=.35&&v<=.50)||(v>=.51&&v<=.69&&Math.abs(u-(.48+(v-.51)*.68))<.038);const bg=maskable?[37,19,77]:[11,7,32];const color=R&&circle?[242,233,255]:circle?[106,47,200]:bg;const i=y*(size*3+1)+1+x*3;raw.set(color,i);}const h=Buffer.alloc(13);h.writeUInt32BE(size);h.writeUInt32BE(size,4);h[8]=8;h[9]=2;return Buffer.concat([Buffer.from([137,80,78,71,13,10,26,10]),chunk('IHDR',h),chunk('IDAT',deflateSync(raw)),chunk('IEND',Buffer.alloc(0))]);}
+mkdirSync('public/icons',{recursive:true});for(const [name,size,mask] of [['icon-192',192,false],['icon-512',512,false],['maskable-512',512,true]])writeFileSync('public/icons/'+name+'.png',png(size,mask));
