@@ -1,0 +1,29 @@
+# Local dependencies and builds
+node_modules/
+dist/
+build/
+.vercel/
+coverage/
+*.log
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+credentials.json
+service-account*.json
+
+# Private records and backups
+backups/
+exports/
+*.sql.gz
+*.dump
+
+# Local editor and OS files
+.DS_Store
+.idea/
+.vscode/
